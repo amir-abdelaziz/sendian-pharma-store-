@@ -60,6 +60,16 @@
                             <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
                                 <span>{{ $p->method === 'cash' ? __('Cash collected') : __('Bank transfer') }} · <x-ltr>{{ $p->reference }}</x-ltr> · <x-ltr>{{ $p->received_on->toDateString() }}</x-ltr> · {{ $p->recorder->name }}</span>
                                 <span class="flex items-center gap-2"><span class="font-semibold"><x-money :minor="$p->amount_minor" :currency="$p->currency" /></span>@if ($p->status === 'reversed')<x-badge tone="rose">{{ __('Reversed') }}</x-badge>@endif</span>
+                                @if ($canFinance && $p->status === 'posted')
+                                    <details class="w-full text-sm">
+                                        <summary class="cursor-pointer font-medium text-rose-800">{{ __('Reverse this payment') }}<span class="sr-only"> <x-ltr>{{ $p->reference }}</x-ltr></span></summary>
+                                        <form method="POST" action="{{ route('staff.payments.reverse', $p) }}" class="mt-2 flex flex-wrap items-end gap-2" data-confirm="{{ __('Reverse payment :ref? The payment stays on record as reversed and its allocations are undone.', ['ref' => $p->reference]) }}" data-confirm-label="{{ __('Reverse payment') }}" novalidate>
+                                            @csrf
+                                            <div class="min-w-48 flex-1"><label class="field-label" for="reverse-{{ $p->id }}">{{ __('Reason') }}</label><input id="reverse-{{ $p->id }}" name="reason" class="input" required maxlength="500"></div>
+                                            <button class="btn btn-danger-outline">{{ __('Reverse payment') }}</button>
+                                        </form>
+                                    </details>
+                                @endif
                             </li>
                         @endforeach
                     </ul>

@@ -923,5 +923,8 @@
     "Unresolved": "غير معالَجة",
     "Payment received": "دفعة مستلمة",
     "Submitted on": "تاريخ الإرسال",
-    "Too many sign-in attempts. Try again in :seconds seconds.": "محاولات تسجيل دخول كثيرة. حاول مرة أخرى بعد :seconds ثانية."
+    "Too many sign-in attempts. Try again in :seconds seconds.": "محاولات تسجيل دخول كثيرة. حاول مرة أخرى بعد :seconds ثانية.",
+    "Reverse this payment": "عكس هذه الدفعة",
+    "Reverse payment": "عكس الدفعة",
+    "Reverse payment :ref? The payment stays on record as reversed and its allocations are undone.": "عكس الدفعة :ref؟ تبقى الدفعة مسجّلة بحالة «معكوسة» وتُلغى تخصيصاتها."
 }
