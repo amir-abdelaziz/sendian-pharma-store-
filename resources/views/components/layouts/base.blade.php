@@ -9,12 +9,14 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231b2a47'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%2310b981'/%3E%3C/svg%3E">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen {{ $bodyClass ?? '' }}">
+<body class="min-h-screen">
     <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
     @if (config('sendian.show_demo_banner'))
         <p class="no-print bg-amber-100 px-3 py-1 text-center text-xs font-medium text-amber-900">{{ __('Demonstration environment — all data is fictional.') }}</p>
     @endif
-    {{ $slot }}
+    <div class="{{ $bodyClass ?? '' }}">
+        {{ $slot }}
+    </div>
 
     <dialog id="confirm-dialog" class="m-auto w-[min(92vw,26rem)] rounded-xl p-0 shadow-2xl" aria-labelledby="confirm-dialog-title">
         <form method="dialog" class="p-5">

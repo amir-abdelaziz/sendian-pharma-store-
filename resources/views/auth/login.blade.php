@@ -1,7 +1,7 @@
 <x-layouts.auth :title="__('Sign in')">
     <form method="POST" action="{{ route('login') }}" class="card card-body space-y-4" novalidate>
         @csrf
-        <x-field name="email" type="email" :label="__('Email address')" required autocomplete="username" ltr autofocus />
+        <x-field name="email" type="email" :label="__('Email address')" required autocomplete="username" ltr />
         <x-field name="password" type="password" :label="__('Password')" required autocomplete="current-password" ltr />
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember" value="1" class="checkbox" @checked(old('remember'))> {{ __('Keep me signed in on this device') }}</label>
         <button class="btn btn-primary w-full">{{ __('Sign in') }}</button>

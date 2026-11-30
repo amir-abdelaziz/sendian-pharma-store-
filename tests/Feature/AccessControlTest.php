@@ -180,6 +180,11 @@ class AccessControlTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', ['email' => $user->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
         }
-        $this->post('/login', ['email' => $user->email, 'password' => 'Password-12345'])->assertStatus(429);
+        // Locked out: even the right password is refused until the window passes.
+        $this->post('/login', ['email' => $user->email, 'password' => 'Password-12345'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->travel(61)->seconds();
+        $this->post('/login', ['email' => $user->email, 'password' => 'Password-12345'])->assertRedirect('/account');
+        $this->assertAuthenticatedAs($user);
     }
 }
