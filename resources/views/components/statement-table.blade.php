@@ -1,5 +1,5 @@
 @props(['lines', 'currency' => null])
-@php($types = ['invoice' => __('Invoice'), 'payment' => __('Payment'), 'credit_note' => __('Credit note'), 'refund' => __('Refund')])
+@php($types = ['invoice' => __('Invoice'), 'payment' => __('Payment received'), 'credit_note' => __('Credit note'), 'refund' => __('Refund')])
 @if ($lines->isEmpty())
     <x-empty :title="__('No transactions in this period')" />
 @else

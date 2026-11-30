@@ -8,9 +8,9 @@ use App\Models\Category;
 use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\ReferenceRecord;
 use App\Models\User;
 use App\Support\Text;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -20,12 +20,13 @@ use Intervention\Image\ImageManager;
 
 class CatalogService
 {
+    /** @var array<string, class-string<ReferenceRecord>> */
     public const REFERENCE_MODELS = ['manufacturers' => Manufacturer::class, 'agents' => Agent::class, 'categories' => Category::class];
 
     public const IMAGE_SIZES = ['sm' => 160, 'md' => 480, 'lg' => 960];
 
-    /** @param class-string<Model> $model */
-    public function findOrCreateReference(string $model, string $name): Model
+    /** @param class-string<ReferenceRecord> $model */
+    public function findOrCreateReference(string $model, string $name): ReferenceRecord
     {
         $clean = Text::clean($name);
         $normalized = Text::normalize($clean);
@@ -34,8 +35,8 @@ class CatalogService
             ?? $model::create(['name' => $clean, 'name_normalized' => $normalized]);
     }
 
-    /** @param class-string<Model> $model */
-    public function saveReference(string $model, ?Model $record, string $name, bool $active): Model
+    /** @param class-string<ReferenceRecord> $model */
+    public function saveReference(string $model, ?ReferenceRecord $record, string $name, bool $active): ReferenceRecord
     {
         $clean = Text::clean($name);
         $normalized = Text::normalize($clean);

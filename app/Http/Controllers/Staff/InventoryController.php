@@ -18,7 +18,11 @@ use Illuminate\View\View;
 
 class InventoryController extends Controller
 {
-    /** Published products whose saleable stock is at or below the threshold. */
+    /**
+     * Published products whose saleable stock is at or below the threshold.
+     *
+     * @return Builder<Product>
+     */
     public static function lowStockQuery(): Builder
     {
         $today = now(config('sendian.timezone'))->toDateString();
@@ -100,6 +104,7 @@ class InventoryController extends Controller
             'quarantine' => $inventory->quarantine($batch, $data['reason'], $request->user()),
             'release' => $inventory->releaseFromQuarantine($batch, $data['reason'], $request->user()),
             'location' => $batch->update(['location' => $data['location'] ?? null]),
+            default => abort(422),
         };
 
         return redirect()->route('staff.inventory.show', $batch)->with('status', __('The batch was updated.'));

@@ -14,7 +14,7 @@
         <p class="flex items-center gap-2 text-sm"><span class="text-slate-600">{{ __('Status') }}:</span> <x-status :value="$order->fulfillment_status" /></p>
         <p class="flex items-center gap-2 text-sm"><span class="text-slate-600">{{ __('Payment') }}:</span> <x-status :value="$order->payment_status" /></p>
         <p class="text-sm"><span class="text-slate-600">{{ __('Method') }}:</span> {{ $order->payment_method->label() }}</p>
-        <p class="text-sm"><span class="text-slate-600">{{ __('Placed') }}:</span> <time datetime="{{ $order->created_at->toIso8601String() }}">{{ $order->created_at->timezone(config('sendian.timezone'))->translatedFormat('j M Y, H:i') }}</time></p>
+        <p class="text-sm"><span class="text-slate-600">{{ __('Placed on') }}:</span> <time datetime="{{ $order->created_at->toIso8601String() }}">{{ $order->created_at->timezone(config('sendian.timezone'))->translatedFormat('j M Y, H:i') }}</time></p>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-3">

@@ -22,11 +22,13 @@ class PharmacyDocument extends Model
         ];
     }
 
+    /** @return BelongsTo<Pharmacy, $this> */
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');

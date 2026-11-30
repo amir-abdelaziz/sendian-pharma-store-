@@ -57,6 +57,7 @@ class OrderController extends Controller
             'dispatched' => $orders->dispatch($order, $request->user()),
             'delivered' => $orders->deliver($order, $request->user()),
             'cancelled' => $orders->cancel($order, $data['reason'], $request->user()),
+            default => abort(422),
         };
 
         return redirect()->route('staff.orders.show', $order)->with('status', __('The order was updated.'));

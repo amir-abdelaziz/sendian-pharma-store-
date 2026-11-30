@@ -17,11 +17,13 @@ class StaffNotification extends Model
         ];
     }
 
+    /** @return BelongsTo<Pharmacy, $this> */
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class);
     }
 
+    /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

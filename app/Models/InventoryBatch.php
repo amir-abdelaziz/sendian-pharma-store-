@@ -24,16 +24,19 @@ class InventoryBatch extends Model
         ];
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /** @return HasMany<InventoryMovement, $this> */
     public function movements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class);
     }
 
+    /** @return HasMany<OrderAllocation, $this> */
     public function allocations(): HasMany
     {
         return $this->hasMany(OrderAllocation::class);

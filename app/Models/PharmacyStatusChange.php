@@ -21,11 +21,13 @@ class PharmacyStatusChange extends Model
         ];
     }
 
+    /** @return BelongsTo<Pharmacy, $this> */
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');

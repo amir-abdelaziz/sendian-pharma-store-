@@ -21,21 +21,25 @@ class OrderReturn extends Model
         ];
     }
 
+    /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /** @return HasMany<OrderReturnItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(OrderReturnItem::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function inspector(): BelongsTo
     {
         return $this->belongsTo(User::class, 'inspected_by');
     }
 
+    /** @return HasOne<CreditNote, $this> */
     public function creditNote(): HasOne
     {
         return $this->hasOne(CreditNote::class);

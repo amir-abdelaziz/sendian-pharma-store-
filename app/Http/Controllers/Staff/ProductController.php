@@ -107,6 +107,7 @@ class ProductController extends Controller
             'down' => $this->catalog->moveImage($image, 1),
             'alt' => $image->update(['alt_text' => $data['alt_text'] ?? null]),
             'replace' => $this->catalog->replaceImage($image, $request->file('image')),
+            default => abort(422),
         };
 
         return redirect()->route('staff.products.edit', $product)->with('status', __('The photos were updated.'));

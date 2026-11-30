@@ -38,7 +38,7 @@ class Settings
     /** @return array<string, mixed> */
     public function get(string $key): array
     {
-        $stored = Setting::find($key)?->value ?? [];
+        $stored = Setting::find($key)->value ?? [];
 
         return array_replace_recursive(self::DEFAULTS[$key] ?? [], $stored);
     }

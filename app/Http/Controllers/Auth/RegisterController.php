@@ -42,7 +42,7 @@ class RegisterController extends Controller
         }
         $data = $request->validate($rules, [], $attributes);
 
-        $user = $onboarding->register($data, $request->file('documents'), $request->file('logo'));
+        $user = $onboarding->register($data, $data['documents'], $data['logo'] ?? null);
         Auth::login($user);
         $request->session()->regenerate();
 

@@ -6,7 +6,7 @@
 <x-layouts.staff :title="__('Finance items')">
     <x-page-header :title="__('Finance items')" :subtitle="__('Money situations that need a finance decision: advances on cancelled orders and late transfers.')" />
     <nav class="mb-4 flex gap-1" aria-label="{{ __('Filter') }}">
-        <a class="tab" href="{{ route('staff.finance-items.index', ['status' => 'open']) }}" @if ($status === 'open') aria-current="page" @endif>{{ __('Open') }}</a>
+        <a class="tab" href="{{ route('staff.finance-items.index', ['status' => 'open']) }}" @if ($status === 'open') aria-current="page" @endif>{{ __('Unresolved') }}</a>
         <a class="tab" href="{{ route('staff.finance-items.index', ['status' => 'resolved']) }}" @if ($status === 'resolved') aria-current="page" @endif>{{ __('Resolved') }}</a>
     </nav>
     @if ($items->isEmpty())

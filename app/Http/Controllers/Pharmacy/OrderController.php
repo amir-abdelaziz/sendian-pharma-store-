@@ -67,7 +67,7 @@ class OrderController extends Controller
     public function receipt(TransferSubmission $submission, PrivateFiles $files): StreamedResponse
     {
         Gate::authorize('view-receipt', $submission);
-        abort_unless($submission->receipt_path, 404);
+        abort_unless($submission->receipt_path !== null, 404);
 
         return $files->download($submission->receipt_path, $submission->receipt_name ?? 'receipt', $submission->receipt_mime ?? 'application/octet-stream', true);
     }

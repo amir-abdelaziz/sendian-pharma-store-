@@ -90,6 +90,7 @@ class DemoSeeder extends Seeder
         $q = $inventory->receive(Product::where('barcode', '0001234567890')->first(), 'LOT-001Q', now()->addMonths(9)->toDateString(), 25, 'Q-1', $staff['inventory'], 'Opening stock (demo)');
         $inventory->quarantine($q, 'Damaged outer carton (demo)', $staff['inventory']);
 
+        /** @var array<string, User> $pharmacies */
         $pharmacies = [];
         foreach ([
             ['active', 'صيدلية النخيل', 'nakheel@pharmacy.test', PharmacyStatus::Active, true],

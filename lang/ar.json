@@ -497,7 +497,7 @@
     "Photo :n of :product": "الصورة :n لـ :product",
     "Photos": "الصور",
     "Place order": "إرسال الطلب",
-    "Placed": "تاريخ الطلب",
+    "Placed": "جديد",
     "Placing your order…": "جارٍ إرسال طلبك…",
     "Please confirm": "يرجى التأكيد",
     "Please have the amount due ready for our delivery representative.": "يرجى تجهيز المبلغ المستحق لمندوب التوصيل.",
@@ -535,7 +535,7 @@
     "Quarantine batch": "حجر التشغيلة",
     "Quarantine reason": "سبب الحجر",
     "Quarantine this batch? It stops being sold immediately.": "هل تريد حجر هذه التشغيلة؟ سيتوقف بيعها فوراً.",
-    "Quarantined": "محجور",
+    "Quarantined": "محجورة",
     "Queues that need your attention. Each counter opens the matching filtered list.": "قوائم مهام تتطلب متابعتك. كل عدّاد يفتح القائمة المصفّاة المقابلة.",
     "Read": "مقروء",
     "Read by screen readers. Defaults to the product name.": "يقرؤه قارئ الشاشة. القيمة الافتراضية هي اسم المنتج.",
@@ -918,5 +918,10 @@
     "{0} no items|{1} one item|[2,*] :count items": "{0} لا توجد أصناف|{1} صنف واحد|[2,*] :count أصناف",
     "{0} no products|{1} one product|[2,*] :count products": "{0} لا توجد منتجات|{1} منتج واحد|[2,*] :count منتجات",
     "{1} Please fix the problem below.|[2,*] Please fix the :count problems below.": "{1} يرجى تصحيح المشكلة أدناه.|[2,*] يرجى تصحيح المشاكل أدناه وعددها :count.",
-    "{1} one unread|[2,*] :count unread": "{1} إشعار واحد غير مقروء|[2,*] :count غير مقروءة"
+    "{1} one unread|[2,*] :count unread": "{1} إشعار واحد غير مقروء|[2,*] :count غير مقروءة",
+    "Placed on": "تاريخ الطلب",
+    "Unresolved": "غير معالَجة",
+    "Payment received": "دفعة مستلمة",
+    "Submitted on": "تاريخ الإرسال",
+    "Too many sign-in attempts. Try again in :seconds seconds.": "محاولات تسجيل دخول كثيرة. حاول مرة أخرى بعد :seconds ثانية."
 }

@@ -17,16 +17,19 @@ class Allocation extends Model
         ];
     }
 
+    /** @return BelongsTo<Invoice, $this> */
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
     }
 
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
     }
 
+    /** @return BelongsTo<CreditNote, $this> */
     public function creditNote(): BelongsTo
     {
         return $this->belongsTo(CreditNote::class);

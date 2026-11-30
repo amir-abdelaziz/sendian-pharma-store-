@@ -41,51 +41,61 @@ class Order extends Model
         ];
     }
 
+    /** @return BelongsTo<Pharmacy, $this> */
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function placer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'placed_by');
     }
 
+    /** @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /** @return HasMany<OrderAllocation, $this> */
     public function allocations(): HasMany
     {
         return $this->hasMany(OrderAllocation::class);
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
 
+    /** @return HasMany<TransferSubmission, $this> */
     public function transferSubmissions(): HasMany
     {
         return $this->hasMany(TransferSubmission::class);
     }
 
+    /** @return HasOne<Invoice, $this> */
     public function invoice(): HasOne
     {
         return $this->hasOne(Invoice::class);
     }
 
+    /** @return HasMany<OrderReturn, $this> */
     public function returns(): HasMany
     {
         return $this->hasMany(OrderReturn::class);
     }
 
+    /** @return HasMany<Refund, $this> */
     public function refunds(): HasMany
     {
         return $this->hasMany(Refund::class);
     }
 
+    /** @return HasMany<OrderEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(OrderEvent::class)->orderBy('created_at')->orderBy('id');

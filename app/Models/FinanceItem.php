@@ -20,26 +20,31 @@ class FinanceItem extends Model
         ];
     }
 
+    /** @return BelongsTo<Pharmacy, $this> */
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class);
     }
 
+    /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
     }
 
+    /** @return BelongsTo<TransferSubmission, $this> */
     public function transferSubmission(): BelongsTo
     {
         return $this->belongsTo(TransferSubmission::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function resolver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resolved_by');

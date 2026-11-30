@@ -12,7 +12,7 @@
     @else
         <div class="table-wrap" role="region" aria-label="{{ __('Transfer submissions') }}" tabindex="0">
             <table class="table">
-                <thead><tr><th scope="col">{{ __('Submitted') }}</th><th scope="col">{{ __('Order') }}</th><th scope="col">{{ __('Pharmacy') }}</th><th scope="col">{{ __('Transfer reference') }}</th><th scope="col" class="num">{{ __('Claimed') }}</th><th scope="col" class="num">{{ __('Order balance') }}</th><th scope="col">{{ __('Status') }}</th><th scope="col"><span class="sr-only">{{ __('Actions') }}</span></th></tr></thead>
+                <thead><tr><th scope="col">{{ __('Submitted on') }}</th><th scope="col">{{ __('Order') }}</th><th scope="col">{{ __('Pharmacy') }}</th><th scope="col">{{ __('Transfer reference') }}</th><th scope="col" class="num">{{ __('Claimed') }}</th><th scope="col" class="num">{{ __('Order balance') }}</th><th scope="col">{{ __('Status') }}</th><th scope="col"><span class="sr-only">{{ __('Actions') }}</span></th></tr></thead>
                 <tbody>
                     @foreach ($items as $s)
                         <tr>

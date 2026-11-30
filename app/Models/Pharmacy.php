@@ -23,31 +23,37 @@ class Pharmacy extends Model
         ];
     }
 
+    /** @return HasMany<User, $this> */
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
 
+    /** @return HasMany<PharmacyDocument, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(PharmacyDocument::class);
     }
 
+    /** @return HasMany<PharmacyStatusChange, $this> */
     public function statusChanges(): HasMany
     {
         return $this->hasMany(PharmacyStatusChange::class);
     }
 
+    /** @return HasMany<PharmacyNote, $this> */
     public function notes(): HasMany
     {
         return $this->hasMany(PharmacyNote::class);
     }
 
+    /** @return HasMany<Order, $this> */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
+    /** @return HasOne<Cart, $this> */
     public function cart(): HasOne
     {
         return $this->hasOne(Cart::class);

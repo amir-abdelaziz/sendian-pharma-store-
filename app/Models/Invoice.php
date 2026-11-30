@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** @property int|string|null $settled_minor Sum of active allocations, when loaded with withSum(). */
 class Invoice extends Model
 {
     protected $guarded = [];
@@ -25,21 +26,25 @@ class Invoice extends Model
         ];
     }
 
+    /** @return BelongsTo<Order, $this> */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /** @return BelongsTo<Pharmacy, $this> */
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class);
     }
 
+    /** @return HasMany<CreditNote, $this> */
     public function creditNotes(): HasMany
     {
         return $this->hasMany(CreditNote::class);
     }
 
+    /** @return HasMany<Allocation, $this> */
     public function allocations(): HasMany
     {
         return $this->hasMany(Allocation::class)->whereNull('reversed_at');

@@ -35,6 +35,7 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /** @return BelongsTo<Pharmacy, $this> */
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class);

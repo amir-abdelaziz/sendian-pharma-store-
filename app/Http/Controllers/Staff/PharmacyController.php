@@ -86,7 +86,7 @@ class PharmacyController extends Controller
 
     public function logo(Pharmacy $pharmacy, PrivateFiles $files): StreamedResponse
     {
-        abort_unless($pharmacy->logo_path, 404);
+        abort_unless($pharmacy->logo_path !== null, 404);
 
         return $files->download($pharmacy->logo_path, 'logo', str_ends_with($pharmacy->logo_path, '.png') ? 'image/png' : 'image/jpeg', true);
     }

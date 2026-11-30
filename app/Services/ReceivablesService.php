@@ -246,7 +246,7 @@ class ReceivablesService
     /**
      * Dated account statement lines with a running balance (positive = pharmacy owes).
      *
-     * @return Collection<int, array{date: string, type: string, reference: string, description: string, debit_minor: int, credit_minor: int, balance_minor: int, order_reference: ?string}>
+     * @return Collection<int, array<array-key, mixed>> each line: date, type, reference, description, debit_minor, credit_minor, balance_minor, order_reference
      */
     public function statement(Pharmacy $pharmacy, ?string $from = null, ?string $to = null): Collection
     {
@@ -264,15 +264,17 @@ class ReceivablesService
             $lines->push(['date' => $r->refunded_on->toDateString(), 'sort' => 4, 'id' => $r->id, 'type' => 'refund', 'reference' => $r->reference, 'description' => $r->method, 'debit_minor' => $r->amount_minor, 'credit_minor' => 0, 'order_reference' => $r->order?->reference]);
         }
         $balance = 0;
+        /** @var list<array<string, mixed>> $statement */
+        $statement = [];
+        foreach ($lines->sortBy([['date', 'asc'], ['sort', 'asc'], ['id', 'asc']]) as $line) {
+            $balance += $line['debit_minor'] - $line['credit_minor'];
+            unset($line['sort'], $line['id']);
+            // The running balance covers the whole history; the period filter only limits which lines are shown.
+            if ((! $from || $line['date'] >= $from) && (! $to || $line['date'] <= $to)) {
+                $statement[] = $line + ['balance_minor' => $balance];
+            }
+        }
 
-        return $lines->sortBy([['date', 'asc'], ['sort', 'asc'], ['id', 'asc']])->values()
-            ->map(function (array $line) use (&$balance) {
-                $balance += $line['debit_minor'] - $line['credit_minor'];
-                unset($line['sort'], $line['id']);
-
-                return $line + ['balance_minor' => $balance];
-            })
-            ->filter(fn (array $l) => (! $from || $l['date'] >= $from) && (! $to || $l['date'] <= $to))
-            ->values();
+        return collect($statement);
     }
 }

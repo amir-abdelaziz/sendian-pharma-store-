@@ -197,8 +197,9 @@ class OrderService
                 ]);
                 OrderItem::whereKey($allocation->order_item_id)->increment('returned_quantity', (int) $line['quantity']);
             }
-            $totals = OrderItem::where('order_id', $order->id)->selectRaw('SUM(quantity) q, SUM(returned_quantity) r')->first();
-            $order->forceFill(['return_status' => (int) $totals->r >= (int) $totals->q ? 'full' : 'partial'])->save();
+            $ordered = (int) OrderItem::where('order_id', $order->id)->sum('quantity');
+            $returned = (int) OrderItem::where('order_id', $order->id)->sum('returned_quantity');
+            $order->forceFill(['return_status' => $returned >= $ordered ? 'full' : 'partial'])->save();
             OrderEvent::create(['order_id' => $order->id, 'type' => 'return_recorded', 'actor_id' => $actor->id, 'customer_visible' => true]);
             StaffNotifier::notify('order.return_recorded', 'payments.manage', route('staff.orders.show', $order, false), ['reference' => $order->reference], null, $order);
             Audit::log('order.return_recorded', $return, null, ['order' => $order->reference, 'lines' => $lines], $note, $actor->id);

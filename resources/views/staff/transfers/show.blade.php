@@ -15,7 +15,7 @@
                 <dt>{{ __('Order') }}</dt><dd><a class="link" href="{{ route('staff.orders.show', $order) }}"><x-ltr>{{ $order->reference }}</x-ltr></a></dd>
                 <dt>{{ __('Transfer reference') }}</dt><dd><x-ltr class="font-semibold">{{ $submission->reference }}</x-ltr></dd>
                 <dt>{{ __('Amount claimed') }}</dt><dd>@if ($submission->claimed_amount_minor)<x-money :minor="$submission->claimed_amount_minor" />@else {{ __('Not stated') }}@endif</dd>
-                <dt>{{ __('Submitted') }}</dt><dd>{{ $submission->created_at->timezone(config('sendian.timezone'))->translatedFormat('j M Y, H:i') }}</dd>
+                <dt>{{ __('Submitted on') }}</dt><dd>{{ $submission->created_at->timezone(config('sendian.timezone'))->translatedFormat('j M Y, H:i') }}</dd>
                 <dt>{{ __('Order total') }}</dt><dd><x-money :minor="$order->total_minor" /></dd>
                 <dt>{{ __('Already verified') }}</dt><dd><x-money :minor="$order->paid_minor" /></dd>
                 <dt>{{ __('Order balance') }}</dt><dd class="font-semibold"><x-money :minor="$order->balanceMinor()" /></dd>

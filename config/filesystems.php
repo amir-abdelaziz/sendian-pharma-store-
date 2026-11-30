@@ -41,7 +41,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative by default so catalog images work behind any host name or proxy.
+            'url' => env('SENDIAN_CATALOG_URL', '/storage'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
