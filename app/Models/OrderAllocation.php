@@ -11,6 +11,9 @@ class OrderAllocation extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['returned_quantity' => 0, 'status' => 'reserved'];
+
     protected function casts(): array
     {
         return [

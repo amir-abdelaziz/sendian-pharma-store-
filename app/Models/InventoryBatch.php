@@ -12,6 +12,9 @@ class InventoryBatch extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['quantity_on_hand' => 0, 'quantity_reserved' => 0];
+
     protected function casts(): array
     {
         return [

@@ -14,6 +14,9 @@ class Order extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['adjustment_minor' => 0, 'paid_minor' => 0, 'refunded_minor' => 0, 'fulfillment_status' => 'placed', 'payment_status' => 'awaiting_payment', 'return_status' => 'none', 'needs_attention' => false];
+
     protected function casts(): array
     {
         return [

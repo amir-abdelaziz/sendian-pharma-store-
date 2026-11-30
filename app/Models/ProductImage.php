@@ -11,6 +11,9 @@ class ProductImage extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['position' => 0, 'is_primary' => false];
+
     protected function casts(): array
     {
         return [

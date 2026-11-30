@@ -12,6 +12,9 @@ class Pharmacy extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['status' => 'pending_review'];
+
     protected function casts(): array
     {
         return [

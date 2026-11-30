@@ -13,6 +13,9 @@ class PharmacyDocument extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['status' => 'submitted'];
+
     protected function casts(): array
     {
         return [

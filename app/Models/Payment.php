@@ -11,6 +11,9 @@ class Payment extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['status' => 'posted'];
+
     protected function casts(): array
     {
         return [

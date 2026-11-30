@@ -113,7 +113,7 @@ class CatalogService
     public function reorderImages(Product $product, array $orderedIds): void
     {
         DB::transaction(function () use ($product, $orderedIds) {
-            $ids = ProductImage::where('product_id', $product->id)->pluck('id')->all();
+            $ids = ProductImage::where('product_id', $product->id)->orderBy('position')->orderBy('id')->pluck('id')->all();
             $ordered = array_values(array_unique(array_filter(array_map('intval', $orderedIds), fn ($id) => in_array($id, $ids, true))));
             foreach (array_diff($ids, $ordered) as $rest) {
                 $ordered[] = $rest;

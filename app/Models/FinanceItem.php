@@ -11,6 +11,9 @@ class FinanceItem extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['status' => 'open'];
+
     protected function casts(): array
     {
         return [

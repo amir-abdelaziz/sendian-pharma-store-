@@ -11,6 +11,9 @@ class OrderReturn extends Model
 {
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['credit_minor' => 0];
+
     protected function casts(): array
     {
         return [

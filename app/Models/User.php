@@ -17,6 +17,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $guarded = [];
 
+    /** Mirrors the column defaults so a freshly created model is usable without a reload. */
+    protected $attributes = ['type' => 'pharmacy', 'locale' => 'ar', 'is_active' => true];
+
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected function casts(): array
