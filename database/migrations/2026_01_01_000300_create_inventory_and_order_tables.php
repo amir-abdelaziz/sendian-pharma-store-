@@ -9,9 +9,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement('CREATE SEQUENCE order_reference_seq START 1001');
-        DB::statement('CREATE SEQUENCE invoice_number_seq START 1001');
-        DB::statement('CREATE SEQUENCE credit_note_number_seq START 1001');
+        // migrate:fresh drops tables but not standalone sequences, so reset them explicitly.
+        foreach (['order_reference_seq', 'invoice_number_seq', 'credit_note_number_seq'] as $sequence) {
+            DB::statement("DROP SEQUENCE IF EXISTS {$sequence}");
+            DB::statement("CREATE SEQUENCE {$sequence} START 1001");
+        }
 
         Schema::create('inventory_batches', function (Blueprint $table) {
             $table->id();
