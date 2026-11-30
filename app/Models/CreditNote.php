@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CreditNote extends Model
 {
@@ -38,7 +37,6 @@ class CreditNote extends Model
     {
         return $this->hasMany(Refund::class);
     }
-
 
     /** Credit not yet applied to the invoice and not refunded. */
     public function unappliedMinor(): int

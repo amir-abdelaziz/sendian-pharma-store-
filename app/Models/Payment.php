@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Payment extends Model
 {
@@ -47,7 +46,6 @@ class Payment extends Model
     {
         return $this->belongsTo(User::class, 'recorded_by');
     }
-
 
     /** Portion of this payment not applied to an invoice and not refunded. */
     public function unappliedMinor(): int

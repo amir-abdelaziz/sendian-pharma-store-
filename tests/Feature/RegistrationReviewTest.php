@@ -14,6 +14,7 @@ use App\Notifications\PharmacyStatusChanged;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -71,7 +72,7 @@ class RegistrationReviewTest extends TestCase
         $payload = $this->payload(['email' => 'not-an-email', 'phone' => 'x']);
         unset($payload['documents']['pharmacy_license']);
         file_put_contents($evil = tempnam(sys_get_temp_dir(), 'evil'), '<?php echo "not a pdf";');
-        $payload['documents']['commercial_license'] = new \Illuminate\Http\UploadedFile($evil, 'evil.pdf', 'application/pdf', null, true);
+        $payload['documents']['commercial_license'] = new UploadedFile($evil, 'evil.pdf', 'application/pdf', null, true);
         $this->from('/register')->post('/register', $payload)->assertRedirect('/register');
         $this->assertSame(0, Pharmacy::count());
         $this->assertSame(0, User::count());

@@ -13,10 +13,11 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\RichText\RichText;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * Two-step Excel import: preview (dry run, nothing written to the catalog)
@@ -253,7 +254,7 @@ class ImportService
             throw new BusinessRuleException(__('The file has more than :max rows.', ['max' => config('sendian.import.max_rows')]));
         }
         $columns = [];
-        $highestCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
+        $highestCol = Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
         for ($c = 1; $c <= $highestCol; $c++) {
             $header = mb_strtolower(trim((string) $sheet->getCell([$c, 1])->getValue()));
             if (in_array($header, $expected, true) && ! isset($columns[$header])) {
@@ -281,7 +282,7 @@ class ImportService
                     continue;
                 }
                 $v = $cell->getValue();
-                if ($v instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
+                if ($v instanceof RichText) {
                     $v = $v->getPlainText();
                 }
                 if (is_string($v)) {

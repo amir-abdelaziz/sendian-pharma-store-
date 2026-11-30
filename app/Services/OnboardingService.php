@@ -11,6 +11,7 @@ use App\Models\PharmacyDocument;
 use App\Models\PharmacyNote;
 use App\Models\PharmacyStatusChange;
 use App\Models\User;
+use App\Notifications\PharmacyStatusChanged;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -179,7 +180,7 @@ class OnboardingService
         $users = $pharmacy->users()->get();
         DB::afterCommit(function () use ($users, $pharmacy, $to, $reason) {
             foreach ($users as $user) {
-                $user->notify(new \App\Notifications\PharmacyStatusChanged($pharmacy->name, $to, $reason));
+                $user->notify(new PharmacyStatusChanged($pharmacy->name, $to, $reason));
             }
         });
     }

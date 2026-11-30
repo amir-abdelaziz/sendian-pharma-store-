@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\CreditNote;
 use App\Models\FinanceItem;
 use App\Models\Invoice;
+use App\Models\Order;
 use App\Models\OrderReturn;
 use App\Models\Payment;
 use App\Models\Pharmacy;
+use App\Services\Audit;
 use App\Services\ReceivablesService;
 use App\Services\SpreadsheetService;
 use App\Support\Money;
@@ -41,7 +43,7 @@ class ReceivablesController extends Controller
         $sum = fn (string $table, string $col, string $where = '') => DB::raw("(SELECT pharmacy_id, SUM({$col}) AS total FROM {$table} {$where} GROUP BY pharmacy_id)");
 
         return Pharmacy::query()
-            ->leftJoinSub("SELECT pharmacy_id, SUM(total_minor) AS total FROM invoices GROUP BY pharmacy_id", 'inv', 'inv.pharmacy_id', '=', 'pharmacies.id')
+            ->leftJoinSub('SELECT pharmacy_id, SUM(total_minor) AS total FROM invoices GROUP BY pharmacy_id', 'inv', 'inv.pharmacy_id', '=', 'pharmacies.id')
             ->leftJoinSub("SELECT pharmacy_id, SUM(amount_minor) AS total FROM payments WHERE status = 'posted' GROUP BY pharmacy_id", 'pay', 'pay.pharmacy_id', '=', 'pharmacies.id')
             ->leftJoinSub('SELECT pharmacy_id, SUM(amount_minor) AS total FROM credit_notes GROUP BY pharmacy_id', 'cn', 'cn.pharmacy_id', '=', 'pharmacies.id')
             ->leftJoinSub('SELECT pharmacy_id, SUM(amount_minor) AS total FROM refunds GROUP BY pharmacy_id', 'rf', 'rf.pharmacy_id', '=', 'pharmacies.id')
@@ -146,7 +148,7 @@ class ReceivablesController extends Controller
             'from' => ['nullable', 'date'], 'to' => ['nullable', 'date'],
         ], [], ['pharmacy_id' => __('Pharmacy')]);
         $name = 'sendian-'.$f['report'].'-'.now()->format('Ymd-His');
-        \App\Services\Audit::log('export.downloaded', null, null, $f);
+        Audit::log('export.downloaded', null, null, $f);
         $pharmacy = isset($f['pharmacy_id']) ? Pharmacy::find($f['pharmacy_id']) : null;
         $from = $f['from'] ?? null;
         $to = $f['to'] ?? null;
@@ -184,7 +186,7 @@ class ReceivablesController extends Controller
 
                 return $sheets->download($name, $f['format'], ['date', 'type', 'reference', 'order', 'description', 'debit', 'credit', 'balance'], $rows, [5, 6, 7]);
             default:
-                $rows = \App\Models\Order::query()->with('pharmacy:id,name')
+                $rows = Order::query()->with('pharmacy:id,name')
                     ->when($pharmacy, fn ($q) => $q->where('pharmacy_id', $pharmacy->id))
                     ->when($from, fn ($q) => $q->whereDate('created_at', '>=', $from))->when($to, fn ($q) => $q->whereDate('created_at', '<=', $to))
                     ->when(($f['payment_status'] ?? null) === 'paid', fn ($q) => $q->whereColumn('paid_minor', '>=', 'total_minor'))

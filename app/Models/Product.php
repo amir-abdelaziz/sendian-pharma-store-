@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 class Product extends Model
 {
@@ -46,7 +47,6 @@ class Product extends Model
         return $this->hasMany(InventoryBatch::class);
     }
 
-
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('position')->orderBy('id');
@@ -74,6 +74,6 @@ class Product extends Model
 
     public function availableQuantity(): int
     {
-        return (int) $this->batches()->saleable()->sum(\Illuminate\Support\Facades\DB::raw('quantity_on_hand - quantity_reserved'));
+        return (int) $this->batches()->saleable()->sum(DB::raw('quantity_on_hand - quantity_reserved'));
     }
 }

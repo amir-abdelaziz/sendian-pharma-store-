@@ -12,6 +12,7 @@ use App\Models\Manufacturer;
 use App\Models\Product;
 use App\Services\CatalogService;
 use App\Services\ImportService;
+use App\Services\InventoryService;
 use App\Services\SpreadsheetService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -241,7 +242,7 @@ class ImportTest extends TestCase
             return $real->saveProduct(...$args);
         });
         $failing->shouldReceive('findOrCreateReference')->andReturnUsing(fn (...$a) => $real->findOrCreateReference(...$a));
-        $service = new ImportService($failing, app(\App\Services\InventoryService::class));
+        $service = new ImportService($failing, app(InventoryService::class));
         try {
             $service->confirm($import, $import->token, $staff);
             $this->fail('expected the write failure to surface');

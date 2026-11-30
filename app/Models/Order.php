@@ -86,7 +86,6 @@ class Order extends Model
         return $this->hasMany(Refund::class);
     }
 
-
     public function events(): HasMany
     {
         return $this->hasMany(OrderEvent::class)->orderBy('created_at')->orderBy('id');

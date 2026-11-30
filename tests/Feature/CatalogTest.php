@@ -6,7 +6,9 @@ use App\Livewire\Catalog;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\Settings;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -42,9 +44,9 @@ class CatalogTest extends TestCase
         $this->actingAs($staff)->put("/staff/products/{$product->id}/images/{$b->id}", ['action' => 'primary']);
         $this->assertSame([$b->id], ProductImage::where('product_id', $product->id)->where('is_primary', true)->pluck('id')->all());
         try {
-            \Illuminate\Support\Facades\DB::transaction(fn () => ProductImage::whereKey($a->id)->update(['is_primary' => true]));
+            DB::transaction(fn () => ProductImage::whereKey($a->id)->update(['is_primary' => true]));
             $this->fail('two primary images were allowed');
-        } catch (\Illuminate\Database\QueryException) {
+        } catch (QueryException) {
             $this->assertTrue(true);
         }
 
@@ -78,7 +80,7 @@ class CatalogTest extends TestCase
         $this->actingAs($staff)->post('/staff/products', $form())->assertSessionHasNoErrors();
         $product = Product::where('name', 'Aspirin 100')->sole();
         $this->assertSame('000123456789', $product->barcode);
-        $this->assertSame('000123456789', \Illuminate\Support\Facades\DB::table('products')->where('id', $product->id)->value('barcode'));
+        $this->assertSame('000123456789', DB::table('products')->where('id', $product->id)->value('barcode'));
         $this->assertSame([1500, 1250, 800], [$product->original_price_minor, $product->sale_price_minor, $product->cost_price_minor]);
 
         // "123456789" (no zeroes) is a different barcode; an exact duplicate is refused.
@@ -135,7 +137,7 @@ class CatalogTest extends TestCase
         $this->actingAs($buyer)->get('/orders/'.$order->id)->assertOk()->assertSee('Original name')->assertDontSee('Renamed');
         Livewire::actingAs($buyer)->test(Catalog::class)->assertDontSee('Renamed');
         // A product with transactions cannot be hard-deleted behind the application's back either.
-        $this->expectException(\Illuminate\Database\QueryException::class);
-        \Illuminate\Support\Facades\DB::transaction(fn () => Product::whereKey($product->id)->delete());
+        $this->expectException(QueryException::class);
+        DB::transaction(fn () => Product::whereKey($product->id)->delete());
     }
 }

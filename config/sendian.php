@@ -29,8 +29,9 @@ return [
     // Delivery charge in minor units; free above the threshold when one is set.
     'delivery' => [
         'fee_minor' => (int) env('SENDIAN_DELIVERY_FEE_MINOR', 2500),
-        'free_from_minor' => env('SENDIAN_DELIVERY_FREE_FROM_MINOR') !== null
-            ? (int) env('SENDIAN_DELIVERY_FREE_FROM_MINOR') : null,
+        // Empty / unset = no free-delivery threshold.
+        'free_from_minor' => in_array(env('SENDIAN_DELIVERY_FREE_FROM_MINOR'), [null, ''], true)
+            ? null : (int) env('SENDIAN_DELIVERY_FREE_FROM_MINOR'),
     ],
 
     'uploads' => [

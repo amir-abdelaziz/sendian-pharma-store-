@@ -4,8 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
@@ -27,17 +26,16 @@ class ProductImage extends Model
         return $this->belongsTo(Product::class);
     }
 
-
     public function url(string $size = 'md'): string
     {
         $path = $this->derivatives[$size] ?? $this->path;
 
-        return \Illuminate\Support\Facades\Storage::disk(config('sendian.uploads.catalog_disk'))->url($path);
+        return Storage::disk(config('sendian.uploads.catalog_disk'))->url($path);
     }
 
     public function srcset(): string
     {
-        $disk = \Illuminate\Support\Facades\Storage::disk(config('sendian.uploads.catalog_disk'));
+        $disk = Storage::disk(config('sendian.uploads.catalog_disk'));
         $widths = ['sm' => 160, 'md' => 480, 'lg' => 960];
         $parts = [];
         foreach ($widths as $key => $w) {

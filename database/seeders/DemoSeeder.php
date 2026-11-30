@@ -6,6 +6,9 @@ use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\PharmacyStatus;
 use App\Enums\StaffRole;
+use App\Models\Agent;
+use App\Models\Category;
+use App\Models\Manufacturer;
 use App\Models\Pharmacy;
 use App\Models\PharmacyDocument;
 use App\Models\PharmacyStatusChange;
@@ -21,7 +24,6 @@ use App\Services\Settings;
 use App\Services\StaffNotifier;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -66,9 +68,9 @@ class DemoSeeder extends Seeder
                 $n++;
                 $product = $catalog->saveProduct(null, [
                     'name' => $name, 'barcode' => $barcode, 'unit' => $unit,
-                    'manufacturer_id' => $catalog->findOrCreateReference(\App\Models\Manufacturer::class, $manufacturer)->id,
-                    'agent_id' => $agent ? $catalog->findOrCreateReference(\App\Models\Agent::class, $agent)->id : null,
-                    'category_id' => $catalog->findOrCreateReference(\App\Models\Category::class, $category)->id,
+                    'manufacturer_id' => $catalog->findOrCreateReference(Manufacturer::class, $manufacturer)->id,
+                    'agent_id' => $agent ? $catalog->findOrCreateReference(Agent::class, $agent)->id : null,
+                    'category_id' => $catalog->findOrCreateReference(Category::class, $category)->id,
                     'original_price_minor' => $original, 'sale_price_minor' => $sale, 'cost_price_minor' => intdiv($sale * 7, 10),
                     'is_active' => $n !== 14,
                 ], $staff['inventory']);
@@ -98,13 +100,17 @@ class DemoSeeder extends Seeder
             ['blocked', 'صيدلية المدينة', 'madina@pharmacy.test', PharmacyStatus::Blocked, false],
         ] as $i => [$key, $name, $email, $status, $verified]) {
             $pharmacy = Pharmacy::create(['name' => $name, 'phone' => '+000 55 000 10'.$i, 'contact_name' => 'مسؤول '.$name, 'address_line' => 'شارع المثال '.(10 + $i), 'city' => 'مدينة تجريبية', 'area' => 'الحي '.($i + 1), 'status' => $status, 'approved_at' => in_array($status, [PharmacyStatus::Active, PharmacyStatus::Suspended], true) ? now() : null,
-                'status_message' => match ($status) { PharmacyStatus::ChangesRequested => 'صورة الترخيص غير واضحة، نرجو رفع نسخة أوضح.', PharmacyStatus::Suspended => 'تم تعليق الحساب مؤقتاً لحين تحديث الترخيص.', PharmacyStatus::Blocked => 'تم حظر الحساب.', default => null }]);
+                'status_message' => match ($status) {
+                    PharmacyStatus::ChangesRequested => 'صورة الترخيص غير واضحة، نرجو رفع نسخة أوضح.', PharmacyStatus::Suspended => 'تم تعليق الحساب مؤقتاً لحين تحديث الترخيص.', PharmacyStatus::Blocked => 'تم حظر الحساب.', default => null
+                }]);
             $user = User::create(['name' => 'مسؤول '.$name, 'email' => $email, 'password' => self::PASSWORD, 'type' => 'pharmacy', 'pharmacy_id' => $pharmacy->id, 'email_verified_at' => $verified ? now() : null, 'locale' => 'ar']);
             foreach (DocumentType::cases() as $type) {
                 $path = "pharmacies/{$pharmacy->id}/documents/".Str::slug($type->value).'-demo.pdf';
                 Storage::disk(config('sendian.uploads.private_disk'))->put($path, $this->pdf($type->value.' — '.$email));
                 PharmacyDocument::create(['pharmacy_id' => $pharmacy->id, 'type' => $type, 'version' => 1, 'path' => $path, 'original_name' => $type->value.'.pdf', 'mime' => 'application/pdf', 'size' => 600, 'sha256' => hash('sha256', $path), 'uploaded_by' => $user->id,
-                    'status' => match (true) { $status === PharmacyStatus::ChangesRequested && $type === DocumentType::PharmacyLicense => DocumentStatus::ReplacementRequested, in_array($status, [PharmacyStatus::PendingReview, PharmacyStatus::ChangesRequested], true) => DocumentStatus::Submitted, default => DocumentStatus::Accepted },
+                    'status' => match (true) {
+                        $status === PharmacyStatus::ChangesRequested && $type === DocumentType::PharmacyLicense => DocumentStatus::ReplacementRequested, in_array($status, [PharmacyStatus::PendingReview, PharmacyStatus::ChangesRequested], true) => DocumentStatus::Submitted, default => DocumentStatus::Accepted
+                    },
                     'request_note' => $status === PharmacyStatus::ChangesRequested && $type === DocumentType::PharmacyLicense ? 'الصورة غير واضحة.' : null]);
             }
             PharmacyStatusChange::create(['pharmacy_id' => $pharmacy->id, 'from_status' => null, 'to_status' => PharmacyStatus::PendingReview, 'actor_id' => $user->id]);
@@ -131,11 +137,16 @@ class DemoSeeder extends Seeder
         $buyer = $pharmacies['active'];
         // 1) COD, delivered, cash collected in full.
         $o1 = $place($buyer, ['0001234567890' => 10, '0001234567920' => 4], 'cod', '00000000-0000-4000-8000-000000000001');
-        $orders->confirm($o1, $staff['orders']); $orders->startPreparing($o1, $staff['orders']); $orders->dispatch($o1, $staff['orders']); $orders->deliver($o1, $staff['orders']);
+        $orders->confirm($o1, $staff['orders']);
+        $orders->startPreparing($o1, $staff['orders']);
+        $orders->dispatch($o1, $staff['orders']);
+        $orders->deliver($o1, $staff['orders']);
         $payments->recordCodCollection($o1, $o1->total_minor, 'COD-DEMO-0001', now()->toDateString(), 'Demo Driver', '00000000-0000-4000-8000-0000000000a1', $staff['finance']);
         // 2) COD, dispatched, cash not yet collected.
         $o2 = $place($buyer, ['0001234567906' => 6], 'cod', '00000000-0000-4000-8000-000000000002');
-        $orders->confirm($o2, $staff['orders']); $orders->startPreparing($o2, $staff['orders']); $orders->dispatch($o2, $staff['orders']);
+        $orders->confirm($o2, $staff['orders']);
+        $orders->startPreparing($o2, $staff['orders']);
+        $orders->dispatch($o2, $staff['orders']);
         // 3) Bank transfer with a receipt waiting for review.
         $o3 = $place($buyer, ['0001234567944' => 3, '0001234568002' => 20], 'bank_transfer', '00000000-0000-4000-8000-000000000003');
         $payments->submitTransfer($o3, $buyer, 'TRF-DEMO-778899', $o3->total_minor, null);
@@ -143,7 +154,9 @@ class DemoSeeder extends Seeder
         $o4 = $place($pharmacies['second'], ['0001234567968' => 5], 'bank_transfer', '00000000-0000-4000-8000-000000000004');
         $s4 = $payments->submitTransfer($o4, $pharmacies['second'], 'TRF-DEMO-112233', $o4->total_minor, null);
         $payments->acceptTransfer($s4, $o4->total_minor, 'TRF-DEMO-112233', now()->toDateString(), $staff['finance']);
-        $orders->confirm($o4, $staff['orders']); $orders->startPreparing($o4, $staff['orders']); $orders->dispatch($o4, $staff['orders']);
+        $orders->confirm($o4, $staff['orders']);
+        $orders->startPreparing($o4, $staff['orders']);
+        $orders->dispatch($o4, $staff['orders']);
         // 5) New bank-transfer order awaiting payment.
         $place($pharmacies['second'], ['0001234567982' => 2], 'bank_transfer', '00000000-0000-4000-8000-000000000005');
         // Something left in a cart.

@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class InventoryBatch extends Model
 {
@@ -39,7 +38,6 @@ class InventoryBatch extends Model
     {
         return $this->hasMany(OrderAllocation::class);
     }
-
 
     /** Batches that may be sold today: not expired, not quarantined. */
     public function scopeSaleable(Builder $query): Builder

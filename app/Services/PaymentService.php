@@ -11,11 +11,14 @@ use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\Payment;
+use App\Models\Refund;
 use App\Models\TransferSubmission;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PaymentService
 {
@@ -58,7 +61,7 @@ class PaymentService
             });
         } catch (\Throwable $e) {
             if ($stored) {
-                \Illuminate\Support\Facades\Storage::disk($this->files->disk())->delete($stored['path']);
+                Storage::disk($this->files->disk())->delete($stored['path']);
             }
             throw $e;
         }
@@ -91,7 +94,7 @@ class PaymentService
                     'amount_minor' => $actualAmountMinor,
                     'reference' => trim($actualReference),
                     'received_on' => $receivedOn,
-                    'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
+                    'idempotency_key' => (string) Str::uuid(),
                     'recorded_by' => $actor->id,
                 ]);
                 $submission->update(['status' => 'accepted', 'review_message' => $message, 'reviewed_by' => $actor->id, 'reviewed_at' => now(), 'payment_id' => $payment->id]);
@@ -213,7 +216,7 @@ class PaymentService
     public function refreshOrderPayment(Order $order): void
     {
         $paid = (int) Payment::where('order_id', $order->id)->where('status', 'posted')->sum('amount_minor');
-        $refunded = (int) \App\Models\Refund::where('order_id', $order->id)->sum('amount_minor');
+        $refunded = (int) Refund::where('order_id', $order->id)->sum('amount_minor');
         $pending = TransferSubmission::where('order_id', $order->id)->where('status', 'submitted')->exists();
         $status = match (true) {
             $refunded > 0 && $refunded >= $paid => PaymentStatus::Refunded,

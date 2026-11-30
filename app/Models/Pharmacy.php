@@ -4,9 +4,9 @@ namespace App\Models;
 
 use App\Enums\PharmacyStatus;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 
 class Pharmacy extends Model
 {
@@ -53,14 +53,13 @@ class Pharmacy extends Model
         return $this->hasOne(Cart::class);
     }
 
-
     public function isActive(): bool
     {
         return $this->status === PharmacyStatus::Active;
     }
 
     /** Latest version of each document type, keyed by type value. */
-    public function currentDocuments(): \Illuminate\Support\Collection
+    public function currentDocuments(): Collection
     {
         return $this->documents->sortByDesc('version')->unique(fn (PharmacyDocument $d) => $d->type->value)->keyBy(fn (PharmacyDocument $d) => $d->type->value);
     }

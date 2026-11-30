@@ -8,6 +8,7 @@ use App\Livewire\CartPage;
 use App\Livewire\Catalog;
 use App\Livewire\Checkout;
 use App\Models\Order;
+use App\Services\CartService;
 use App\Services\CheckoutService;
 use App\Services\OnboardingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -85,7 +86,7 @@ class AccountRestrictionsTest extends TestCase
         $this->enablePayments();
         $product = $this->product(1000, 10);
         $user = $this->pharmacyUser();
-        app(\App\Services\CartService::class)->setQuantity($user->pharmacy, $product, 1);
+        app(CartService::class)->setQuantity($user->pharmacy, $product, 1);
         $stale = $user->fresh()->load('pharmacy'); // user object loaded while still active
         $user->pharmacy->update(['status' => PharmacyStatus::Blocked]);
         $this->expectException(BusinessRuleException::class);

@@ -7,12 +7,16 @@ use App\Exceptions\BusinessRuleException;
 use App\Exceptions\CheckoutChangedException;
 use App\Models\InventoryBatch;
 use App\Models\InventoryMovement;
+use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderAllocation;
+use App\Models\StaffNotification;
 use App\Services\InventoryService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class InventoryTest extends TestCase
@@ -99,7 +103,7 @@ class InventoryTest extends TestCase
         $batch = $this->batch($product->id, 'LOT-1');
         $this->assertSame([6, 0], [$batch->quantity_on_hand, $batch->quantity_reserved]);
         $this->assertSame(1, InventoryMovement::where('order_id', $order->id)->where('type', 'dispatch')->count());
-        $this->assertSame(1, \App\Models\Invoice::where('order_id', $order->id)->count());
+        $this->assertSame(1, Invoice::where('order_id', $order->id)->count());
         $this->assertSame(FulfillmentStatus::Dispatched, $order->fresh()->fulfillment_status);
         // Transitions cannot be skipped or reversed.
         $this->expectException(BusinessRuleException::class);
@@ -188,10 +192,10 @@ class InventoryTest extends TestCase
 
         // Running it again changes nothing and raises no duplicate notifications.
         $movements = InventoryMovement::count();
-        $notifications = \App\Models\StaffNotification::count();
+        $notifications = StaffNotification::count();
         $this->artisan('sendian:expire-reservations')->expectsOutputToContain('Cancelled 0 unpaid order(s); flagged 0');
         $this->assertSame($movements, InventoryMovement::count());
-        $this->assertSame($notifications, \App\Models\StaffNotification::count());
+        $this->assertSame($notifications, StaffNotification::count());
         $this->assertSame(15, $product->availableQuantity());
     }
 
@@ -267,8 +271,8 @@ class InventoryTest extends TestCase
         $this->assertSame(['receipt', 'receipt', 'reservation', 'adjustment', 'quarantine', 'unquarantine'], InventoryMovement::orderBy('id')->get()->map(fn ($m) => $m->type->value)->all());
 
         // The database itself refuses inconsistent quantities.
-        $this->expectException(\Illuminate\Database\QueryException::class);
-        \Illuminate\Support\Facades\DB::transaction(fn () => InventoryBatch::whereKey($batch->id)->update(['quantity_reserved' => 999]));
+        $this->expectException(QueryException::class);
+        DB::transaction(fn () => InventoryBatch::whereKey($batch->id)->update(['quantity_reserved' => 999]));
     }
 
     public function test_low_stock_and_expiry_views_use_the_configured_thresholds(): void

@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\InventoryBatch;
+use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderAllocation;
+use App\Models\Payment;
+use App\Models\TransferSubmission;
 use App\Models\User;
 use App\Services\CartService;
 use App\Services\CheckoutService;
+use App\Services\PaymentService;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -92,7 +96,7 @@ class ConcurrencyTest extends TestCase
         $this->assertSame([1, 1], [$batch->quantity_on_hand, $batch->quantity_reserved]);
         $this->assertSame(1, Order::count());
         $this->assertSame(1, (int) OrderAllocation::sum('quantity'));
-        $this->assertSame(1, \App\Models\InventoryMovement::where('type', 'reservation')->count());
+        $this->assertSame(1, InventoryMovement::where('type', 'reservation')->count());
     }
 
     public function test_the_same_checkout_submitted_in_parallel_creates_one_order(): void
@@ -117,12 +121,12 @@ class ConcurrencyTest extends TestCase
         $user = $this->pharmacyUser();
         $finance = $this->staff('finance');
         $order = $this->placeOrder($user, [$product->id => 2], 'bank_transfer');
-        $submission = app(\App\Services\PaymentService::class)->submitTransfer($order, $user, 'TRF-RACE', null, null);
-        $results = $this->race(array_fill(0, 4, fn () => 'ok:'.app(\App\Services\PaymentService::class)
-            ->acceptTransfer(\App\Models\TransferSubmission::findOrFail($submission->id), $order->total_minor, 'TRF-RACE', now()->toDateString(), User::findOrFail($finance->id))->id));
+        $submission = app(PaymentService::class)->submitTransfer($order, $user, 'TRF-RACE', null, null);
+        $results = $this->race(array_fill(0, 4, fn () => 'ok:'.app(PaymentService::class)
+            ->acceptTransfer(TransferSubmission::findOrFail($submission->id), $order->total_minor, 'TRF-RACE', now()->toDateString(), User::findOrFail($finance->id))->id));
 
         $this->assertCount(4, array_filter($results, fn ($r) => str_starts_with($r, 'ok:')), implode(' | ', $results));
-        $this->assertSame(1, \App\Models\Payment::count());
+        $this->assertSame(1, Payment::count());
         $this->assertSame($order->total_minor, $order->fresh()->paid_minor);
     }
 }
