@@ -63,5 +63,8 @@ return [
         'require_two_factor' => (bool) env('SENDIAN_STAFF_REQUIRE_2FA', env('APP_ENV', 'production') === 'production'),
     ],
 
+    // Reverse proxies / load balancers whose X-Forwarded-* headers are trusted: "*" or a comma-separated list.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'show_demo_banner' => (bool) env('SENDIAN_DEMO', false),
 ];

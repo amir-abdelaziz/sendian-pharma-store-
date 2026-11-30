@@ -4,6 +4,7 @@ use App\Enums\StaffRole;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\OrderService;
+use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
@@ -42,6 +43,22 @@ Artisan::command('sendian:create-admin {email} {--name=Administrator} {--role=ad
 
     return 0;
 })->purpose('Create a staff account (first administrator bootstrap)');
+
+Artisan::command('sendian:seed-demo-if-empty', function () {
+    if (app()->isProduction()) {
+        $this->warn('Demo data is never seeded when APP_ENV=production.');
+
+        return 0;
+    }
+    if (User::query()->exists()) {
+        $this->info('The database already has accounts; demo data was not seeded.');
+
+        return 0;
+    }
+    $this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
+
+    return 0;
+})->purpose('Load the fictional demo data set once, into an empty non-production database');
 
 Artisan::command('sendian:expire-reservations', function (OrderService $orders) {
     $result = $orders->expireReservations();

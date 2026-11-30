@@ -292,6 +292,8 @@ Keep `APP_KEY` safe and unchanged: it encrypts staff two-factor secrets; without
 
 Work was done and verified locally; deployment is a documented procedure, not something that has been performed.
 
+**Railway / Docker:** the repository ships a `Dockerfile` (web server, queue worker and scheduler in one container), `railway.json` and a step-by-step guide in Arabic: [`docs/DEPLOY-RAILWAY.md`](docs/DEPLOY-RAILWAY.md). The steps below are the equivalent for a classic server.
+
 1. Provision PHP 8.3+ (FPM) behind Nginx/Apache with HTTPS, PostgreSQL 14+, and a process supervisor.
 2. Environment: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, a fresh `APP_KEY`, database credentials, `SESSION_SECURE_COOKIE=true`, a real mailer, `TRUSTED_PROXIES` if behind a load balancer, and every `SENDIAN_*` value from section 17. Keep secrets in the platform's secret store, never in the repository. In production the app forces HTTPS URLs, sends HSTS and requires staff two-factor.
 3. Build and release:

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Policies\OwnershipPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,10 +29,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Model::preventLazyLoading(! app()->isProduction());
+        // Strict in development and tests; a hosted demo or production must never fail a page over it.
+        Model::preventLazyLoading(app()->environment('local', 'testing'));
         Model::preventSilentlyDiscardingAttributes();
 
-        if (app()->isProduction()) {
+        // Read from config (not env) so it still works after `php artisan optimize` caches the configuration.
+        if ($proxies = config('sendian.trusted_proxies')) {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+        if (app()->isProduction() || str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
 
