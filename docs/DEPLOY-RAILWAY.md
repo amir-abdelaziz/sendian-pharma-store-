@@ -14,37 +14,24 @@
    /var/www/html/storage/app
    ```
    من غيره صور المنتجات والمستندات المرفوعة بتتمسح مع كل نشر جديد.
-5. **المتغيرات:** خدمة التطبيق ← Variables ← Raw Editor، والصق البلوك اللي تحت، وحط قيمة `APP_KEY`.
+5. **المتغيرات:** خدمة التطبيق ← Variables ← New Variable، وأضف الثلاثة متغيرات اللي تحت بس. **ما تدوسش Add على قائمة Suggested Variables**؛ دي قيم التشغيل المحلي ومش مناسبة للاستضافة.
 6. **اللينك:** خدمة التطبيق ← Settings ← Networking ← Generate Domain. لو سأل عن البورت اكتب `8080`.
 7. **إعادة النشر:** Deploy (أو Redeploy). البناء بياخد كام دقيقة. لما الحالة تبقى Active افتح اللينك.
 
 ## المتغيرات (نسخة العرض التجريبي)
 
-```
-APP_NAME=Sendian pharma store
-APP_ENV=staging
-APP_DEBUG=false
-APP_KEY=
-APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
-APP_LOCALE=ar
-APP_FALLBACK_LOCALE=en
-DB_CONNECTION=pgsql
-DB_URL=${{Postgres.DATABASE_URL}}
-SESSION_DRIVER=database
-SESSION_SECURE_COOKIE=true
-CACHE_STORE=database
-QUEUE_CONNECTION=database
-LOG_CHANNEL=stderr
-MAIL_MAILER=log
-TRUSTED_PROXIES=*
-SENDIAN_DEMO=true
-SENDIAN_SEED_DEMO=true
-SENDIAN_STAFF_REQUIRE_2FA=false
-```
+ثلاثة متغيرات فقط؛ باقي الإعدادات لها قيم افتراضية داخل الصورة.
 
-- `APP_KEY`: مفتاح تشفير سري. يتولّد بالأمر `php artisan key:generate --show` ويتحط هنا مرة واحدة وما يتغيرش بعد كده.
-- `SENDIAN_SEED_DEMO=true`: بيحمّل البيانات التجريبية الوهمية مرة واحدة بس، في قاعدة بيانات فاضية. ما بيشتغلش أبداً لو `APP_ENV=production`.
-- لو اسم خدمة قاعدة البيانات مش `Postgres`، غيّر الاسم في سطر `DB_URL`.
+| الاسم | القيمة |
+|---|---|
+| `APP_KEY` | مفتاح تشفير سري، يتولّد بالأمر `php artisan key:generate --show` ويتحط مرة واحدة وما يتغيرش |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (أو من زرار `{}` اختار Postgres ثم DATABASE_URL) |
+| `SENDIAN_DEMO_SITE` | `true` |
+
+- `SENDIAN_DEMO_SITE=true` بيشغّل وضع العرض: `APP_ENV=staging`، شريط "بيئة تجريبية"، تحميل البيانات الوهمية مرة واحدة في قاعدة بيانات فاضية، والتحقق بخطوتين للموظفين اختياري.
+- عنوان الموقع (`APP_URL`) بيتاخد تلقائياً من الدومين اللي Railway بيولّده.
+- لو اسم خدمة قاعدة البيانات مش `Postgres`، غيّر الاسم في قيمة `DATABASE_URL`.
+- أي إعداد تاني (العملة، الضريبة، مزوّد البريد…) يتضاف كمتغير بنفس أسماء `.env.example`.
 
 ## بعد ما يشتغل
 
@@ -55,7 +42,7 @@ SENDIAN_STAFF_REQUIRE_2FA=false
 
 ## للتشغيل الحقيقي بدل العرض
 
-غيّر: `APP_ENV=production`، `SENDIAN_DEMO=false`، `SENDIAN_SEED_DEMO=false`، واحذف `SENDIAN_STAFF_REQUIRE_2FA` (التحقق بخطوتين بيبقى إجباري للموظفين). ابدأ بقاعدة بيانات فاضية، واعمل أول مدير من Railway shell:
+احذف المتغير `SENDIAN_DEMO_SITE` (الوضع الافتراضي للصورة هو `APP_ENV=production`، والتحقق بخطوتين بيبقى إجباري للموظفين). ابدأ بقاعدة بيانات فاضية، واعمل أول مدير من Railway shell:
 
 ```
 php artisan sendian:create-admin you@example.com
@@ -70,7 +57,7 @@ php artisan sendian:create-admin you@example.com
 | الرسالة | السبب |
 |---|---|
 | `APP_KEY is not set` | متغير `APP_KEY` فاضي |
-| `could not translate host name` / `Connection refused` وقت migrate | `DB_URL` مش مربوط بخدمة PostgreSQL، أو اسم الخدمة مختلف |
+| `could not translate host name` / `Connection refused` وقت migrate | `DATABASE_URL` مش مربوط بخدمة PostgreSQL، أو اسم الخدمة مختلف، أو اتضافت Suggested Variables بقيم محلية (`DB_HOST=127.0.0.1`) |
 | Healthcheck failed | بصّ على Deploy Logs؛ غالباً خطأ قبل تشغيل السيرفر |
 | الصور مكسورة بعد إعادة النشر | الـ Volume مش متركّب على `/var/www/html/storage/app` |
 

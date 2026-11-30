@@ -5,6 +5,10 @@ set -e
 cd /var/www/html
 export PORT="${PORT:-8080}"
 
+# ---- Sensible defaults so a hosted demo needs only three variables:
+#      APP_KEY, DATABASE_URL and (for the fictional demo) SENDIAN_DEMO_SITE=true.
+. /usr/local/bin/sendian-env-defaults
+
 if [ -z "$APP_KEY" ]; then
     echo "APP_KEY is not set. Generate one with: php artisan key:generate --show" >&2
     exit 1

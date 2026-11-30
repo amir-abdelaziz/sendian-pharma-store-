@@ -30,9 +30,13 @@ FROM base
 COPY --from=vendor /var/www/html /var/www/html
 COPY --from=assets /app/public/build /var/www/html/public/build
 COPY deploy/start.sh /usr/local/bin/sendian-start
+COPY deploy/env-defaults.sh /usr/local/bin/sendian-env-defaults
 RUN chmod +x /usr/local/bin/sendian-start \
     && rm -rf node_modules tests e2e .git \
     && chown -R www-data:www-data storage bootstrap/cache
-ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr PORT=8080
+# Defaults for a container deployment; every one can be overridden by the platform's variables.
+ENV APP_NAME="Sendian pharma store" APP_ENV=production APP_DEBUG=false APP_LOCALE=ar APP_FALLBACK_LOCALE=en \
+    LOG_CHANNEL=stderr DB_CONNECTION=pgsql SESSION_DRIVER=database CACHE_STORE=database QUEUE_CONNECTION=database \
+    MAIL_MAILER=log TRUSTED_PROXIES=* PORT=8080
 EXPOSE 8080
 CMD ["sendian-start"]
