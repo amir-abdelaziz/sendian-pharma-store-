@@ -5,19 +5,22 @@ set -e
 cd /var/www/html
 export PORT="${PORT:-8080}"
 
-# ---- Sensible defaults so a hosted demo needs only three variables:
-#      APP_KEY, DATABASE_URL and (for the fictional demo) SENDIAN_DEMO_SITE=true.
+# A volume mounted on storage/app arrives empty and owned by root.
+mkdir -p storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+chown -R www-data:www-data storage bootstrap/cache
+as_app() { su -s /bin/sh www-data -c "$1"; }
+
+# ---- Configuration with as little setup as possible:
+#   * real deployment: set APP_KEY and DATABASE_URL (see docs/DEPLOY-RAILWAY.md);
+#   * shareable demo:  set nothing — an embedded database and fictional data are used.
+. /usr/local/bin/sendian-embedded-db
 . /usr/local/bin/sendian-env-defaults
 
 if [ -z "$APP_KEY" ]; then
     echo "APP_KEY is not set. Generate one with: php artisan key:generate --show" >&2
     exit 1
 fi
-
-# A volume mounted on storage/app arrives empty and owned by root.
-mkdir -p storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
-chown -R www-data:www-data storage bootstrap/cache
-as_app() { su -s /bin/sh www-data -c "$1"; }
+[ -f storage/app/private/.app_key ] && chown www-data:www-data storage/app/private/.app_key
 
 as_app "php artisan storage:link --force"
 as_app "php artisan migrate --force"

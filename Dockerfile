@@ -4,7 +4,7 @@
 # ---------- PHP runtime with the extensions the app needs
 FROM php:8.3-apache AS base
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libpq-dev libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev unzip \
+        libpq-dev libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libwebp-dev libfreetype6-dev unzip postgresql postgresql-client \
     && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql intl zip gd opcache pcntl \
     && a2enmod rewrite headers \
@@ -31,6 +31,7 @@ COPY --from=vendor /var/www/html /var/www/html
 COPY --from=assets /app/public/build /var/www/html/public/build
 COPY deploy/start.sh /usr/local/bin/sendian-start
 COPY deploy/env-defaults.sh /usr/local/bin/sendian-env-defaults
+COPY deploy/embedded-db.sh /usr/local/bin/sendian-embedded-db
 RUN chmod +x /usr/local/bin/sendian-start \
     && rm -rf node_modules tests e2e .git \
     && chown -R www-data:www-data storage bootstrap/cache

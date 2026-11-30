@@ -4,7 +4,17 @@
 
 > أسماء الأزرار في Railway ممكن تختلف شوية عن المكتوب هنا؛ الخطوات نفسها ثابتة.
 
-## الخطوات
+## أسهل طريقة: عرض تجريبي بدون أي إعدادات
+
+1. New Project ← Deploy from GitHub repo ← اختار `sendian-pharma-store-`.
+2. خدمة التطبيق ← Settings ← Networking ← Generate Domain (البورت `8080`).
+
+بس. لو مفيش `DATABASE_URL`، الحاوية بتشغّل قاعدة بيانات PostgreSQL داخلية، بتولّد مفتاح التشفير وتحفظه، وبتحمّل البيانات الوهمية. **ما تضيفش Suggested Variables.**
+
+- الوضع ده للعرض فقط. من غير Volume على `/var/www/html/storage/app` البيانات بتتبني من جديد مع كل نشر (أي طلبات أو تسجيلات جديدة بتتمسح).
+- للتشغيل الحقيقي استخدم قاعدة بيانات مستقلة بالخطوات اللي تحت.
+
+## الطريقة الكاملة (قاعدة بيانات مستقلة)
 
 1. **حساب:** ادخل [railway.com](https://railway.com) وسجّل بحساب GitHub، واسمح لـ Railway يشوف الـ repo `sendian-pharma-store-`.
 2. **مشروع جديد:** New Project ← Deploy from GitHub repo ← اختار `sendian-pharma-store-`. أول بناء هيفشل أو يقف لأن المتغيرات لسه مش موجودة؛ ده طبيعي.
